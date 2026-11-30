@@ -37,6 +37,18 @@
     "PresetSortNameAsc": "Name A–Z",
     "PresetSortNameDesc": "Name Z–A",
     "PresetSortNewest": "Newest first",
-    "PresetSortOldest": "Oldest first"
+    "PresetSortOldest": "Oldest first",
+    "SettingNameScaling": "Character names: scale with the screen",
+    "SettingNameScalingHint": "Name plates grow and shrink with the Stage, like the portraits do, so the same scene looks the same on every screen. At a 1920×1080 screen with Foundry's default interface the size from Cast & Scene is used unchanged. Shared by this world.",
+    "SettingNameOverlap": "Character names: prevent overlapping",
+    "SettingNameOverlapHint": "When characters stand close together, their name plates first drop their extra width, then get slightly smaller (never below a readable size), and if that is not enough they are stacked above each other. Shared by this world.",
+    "SettingComposition": "Stage: keep the GM's composition on other screens",
+    "SettingCompositionHint": "Cast & Scene places characters by screen width but sizes them by screen height, so on a narrower screen they crowd together and overlap. With this on, every client keeps the active GM's proportions: on a narrower screen characters get smaller instead of overlapping. Shared by this world.",
+    "SettingCompositionGM": "Match the GM's screen (recommended)",
+    "SettingCompositionOff": "Off — Cast & Scene default",
+    "SettingNameFollowFoundry": "Character names: follow my interface scale and font size",
+    "SettingNameFollowFoundryHint": "Applies the Interface Scale and Font Size from Foundry's Interface Configuration to name plates on this computer. Overlap prevention still applies.",
+    "SettingNameScale": "Character names: my size",
+    "SettingNameScaleHint": "An extra size adjustment for name plates on this computer only. Overlap prevention still applies."
   }
 }

@@ -1,10 +1,11 @@
 # Move & Folders for Cast & Scene
 
-An unofficial add-on for the [Cast & Scene](https://github.com/DungeonMaxter/cast-and-scene) module for Foundry VTT. It adds three things the GM asked for:
+An unofficial add-on for the [Cast & Scene](https://github.com/DungeonMaxter/cast-and-scene) module for Foundry VTT. It adds:
 
 - **Move mode:** drag characters around the stage directly instead of opening each character's editor.
 - **Character Pool folders:** organise a long Character Pool into folders and subfolders.
 - **Scene preset order:** drag presets into the order you want, or sort them by name or creation date.
+- **Name plates for every screen:** character names scale with each player's screen, Foundry interface scale and font size, and no longer overlap.
 
 It works on top of your existing Cast & Scene world. Scene presets, positions, names and the Character Pool are used as they are; nothing has to be recreated. This add-on contains no Cast & Scene code. You need Cast & Scene installed and active.
 
@@ -16,7 +17,7 @@ In Foundry: **Add-on Modules → Install Module**, paste this manifest URL and c
 https://github.com/FruityOwl/cns-move-folders/releases/latest/download/module.json
 ```
 
-Then enable **Move & Folders for Cast & Scene** (and Cast & Scene) in your world's **Manage Modules**. Only the GM needs anything; players just see the result.
+Then enable **Move & Folders for Cast & Scene** (and Cast & Scene) in your world's **Manage Modules**. Players need nothing beyond the module being enabled in the world.
 
 ## Move mode
 
@@ -50,10 +51,22 @@ Folders and folder membership are stored in this add-on's own world settings. Ca
 - Sorting only changes how the list is shown and is remembered per browser; your manual order is kept. Pick **Manual** to get it back. Dragging while a sort is on switches to Manual and keeps the order you see.
 - Cast & Scene stores no creation dates. It does only ever add presets to the end of its list, so the first time this add-on runs it records that order as oldest to newest, then adds new presets as they appear. Presets made while the add-on is disabled are counted from when it next runs.
 
+## Name plates for every screen
+
+Cast & Scene sizes portraits as a share of the free screen area, but draws name plates at fixed pixel sizes. On a smaller screen, or with a larger Foundry interface scale, the portraits shrink while the plates do not, so names run into each other. This add-on fixes that on every client, players and Streamer included:
+
+- **Scale with the screen** (world): plates grow and shrink with the Stage, like the portraits. At 1920×1080 with Foundry's default interface they keep the size chosen in Cast & Scene; names never go below 12 px.
+- **Follow my interface scale and font size** (per player): applies *Interface Scale* and *Font Size* from Foundry's **Configure Settings → Interface Configuration**. Changes apply immediately.
+- **My size** (per player): an extra size adjustment for this computer only.
+- **Prevent overlapping** (world): when characters stand close together, plates first drop Cast & Scene's 180 px minimum width and hug their names, then shrink slightly (never below a readable size), and whatever still collides is stacked above its neighbour.
+- **Keep the GM's composition** (world): Cast & Scene places characters by screen width but sizes them by height, so on a narrower screen they crowd together. With this on, every client keeps the active GM's proportions: on a narrower screen characters get a little smaller instead of overlapping. The GM's Stage shape is shared automatically and only saved when it changes noticeably.
+
+All of these are in **Configure Settings → Move & Folders for Cast & Scene**. With every option off, Cast & Scene looks exactly as without this add-on.
+
 ## Compatibility
 
-- Foundry VTT 14, Cast & Scene 1.0.0 or newer (tested with 1.0.0 and 1.2.0).
-- The add-on attaches to Cast & Scene's Director and Quick Access windows. A future Cast & Scene update that changes those windows could require an update here.
+- Foundry VTT 14, Cast & Scene 1.0.0 or newer (tested with 1.0.0 and 1.2.0; name plate scaling tested with 1.2.0).
+- The add-on attaches to Cast & Scene's Director, Quick Access and Stage. A future Cast & Scene update that changes those could require an update here.
 
 ## Releasing a new version
 

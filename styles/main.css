@@ -189,3 +189,40 @@ body.theme-light .cnsmf-folder__count { background: rgba(0, 0, 0, .07); color: #
 body.theme-light .cnsmf-folder__content { border-left-color: rgba(138, 104, 42, .28); }
 body.theme-light .cnsmf-folder__empty { color: #666; }
 body.theme-light .cnsmf-folder.is-drop-target > .cnsmf-folder__header { border-color: rgba(138, 104, 42, .8); background: rgba(178, 139, 68, .24); }
+
+/* ---------------------------------------------------------------------------
+   Stage scaling (scripts/stage-scaling.js)
+   Cast & Scene draws name plates at fixed pixel sizes. Each client sets
+   --cnsmf-name-scale from its own screen, Foundry interface scale and font
+   size; every original pixel value is multiplied by it, so at scale 1 a plate
+   looks exactly as Cast & Scene draws it.
+   --------------------------------------------------------------------------- */
+#fvn-stage.cnsmf-nameplates .fvn-stage__nameplate {
+  font-size: calc(var(--cnsmf-name-base, 18px) * var(--cnsmf-name-scale, 1)) !important;
+}
+#fvn-stage.cnsmf-nameplates .fvn-stage__nameplate:not([data-style="minimal"]):not([data-style="outline"]) {
+  padding: calc(8px * var(--cnsmf-name-scale, 1)) calc(18px * var(--cnsmf-name-scale, 1)) !important;
+  border-radius: calc(5px * var(--cnsmf-name-scale, 1)) !important;
+}
+/* Floating names already drop the minimum width in Cast & Scene. */
+#fvn-stage.cnsmf-nameplates .fvn-stage__names:not(.fvn-stage__names--floating) .fvn-stage__nameplate:not([data-style="minimal"]):not([data-style="outline"]) {
+  min-width: calc(180px * var(--cnsmf-name-scale, 1)) !important;
+}
+/* Characters standing close together: plates hug their names. */
+#fvn-stage.cnsmf-nameplates.cnsmf-compact .fvn-stage__names:not(.fvn-stage__names--floating) .fvn-stage__nameplate:not([data-style="minimal"]):not([data-style="outline"]) {
+  min-width: 0 !important;
+}
+#fvn-stage.cnsmf-nameplates .fvn-stage__nameplate:is([data-style="minimal"], [data-style="outline"]) {
+  padding: calc(4px * var(--cnsmf-name-scale, 1)) calc(8px * var(--cnsmf-name-scale, 1)) !important;
+}
+/* Plates that still collide are stacked upward, one plate height per row.
+   No transition here: the layout pass measures plates in their base row. */
+#fvn-stage .fvn-stage__nameplate[data-cnsmf-row="1"] { translate: 0 calc(-100% - 4px); }
+#fvn-stage .fvn-stage__nameplate[data-cnsmf-row="2"] { translate: 0 calc(-200% - 8px); }
+#fvn-stage .fvn-stage__nameplate[data-cnsmf-row="3"] { translate: 0 calc(-300% - 12px); }
+
+/* Keep the GM's composition: on a Stage narrower than the GM's, size portraits
+   by width so the spacing between characters matches what the GM arranged. */
+#fvn-stage.cnsmf-composition .fvn-stage__portrait {
+  height: calc(min(var(--fvn-safe-height), var(--fvn-safe-width) / var(--cnsmf-design-aspect, 1.5)) * 0.75);
+}

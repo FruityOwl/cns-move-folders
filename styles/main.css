@@ -226,3 +226,9 @@ body.theme-light .cnsmf-folder.is-drop-target > .cnsmf-folder__header { border-c
 #fvn-stage.cnsmf-composition .fvn-stage__portrait {
   height: calc(min(var(--fvn-safe-height), var(--fvn-safe-width) / var(--cnsmf-design-aspect, 1.5)) * 0.75);
 }
+
+/* Hide all / bring back (scripts/hide-cast.js): gold while a cast is hidden. */
+[data-tool="cnsmf-hide-cast"].cnsmf-hide-cast--restore,
+[data-tool="cnsmf-hide-cast"].cnsmf-hide-cast--restore i {
+  color: var(--fvn-gold, #c8a96b);
+}

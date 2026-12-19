@@ -49,6 +49,11 @@
     "SettingNameFollowFoundry": "Character names: follow my interface scale and font size",
     "SettingNameFollowFoundryHint": "Applies the Interface Scale and Font Size from Foundry's Interface Configuration to name plates on this computer. Overlap prevention still applies.",
     "SettingNameScale": "Character names: my size",
-    "SettingNameScaleHint": "An extra size adjustment for name plates on this computer only. Overlap prevention still applies."
+    "SettingNameScaleHint": "An extra size adjustment for name plates on this computer only. Overlap prevention still applies.",
+    "HideCastHide": "Hide all characters (Cast & Scene)",
+    "HideCastRestore": "Bring back hidden characters: {count} (Cast & Scene)",
+    "HideCastEmpty": "No characters on stage, and nothing to bring back in this scene.",
+    "KeybindingHideCast": "Cast & Scene: hide all characters / bring them back",
+    "KeybindingHideCastHint": "Hides every character on stage and remembers them; press again on an empty stage to bring the same characters back. No default key is assigned."
   }
 }

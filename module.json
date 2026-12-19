@@ -1,8 +1,8 @@
 {
   "id": "cns-move-folders",
   "title": "Move & Folders for Cast & Scene",
-  "description": "Unofficial add-on for the Cast & Scene module. Adds a Move mode to drag characters around the stage directly (positions are saved to their scene preset), folders for the Character Pool, drag-to-reorder and sorting for Scene Presets, and name plates that scale with each player's screen, Foundry interface scale and font size without overlapping. Uses your existing Cast & Scene data; nothing needs to be recreated.",
-  "version": "1.2.0",
+  "description": "Unofficial add-on for the Cast & Scene module. Adds a Move mode to drag characters around the stage directly (positions are saved to their scene preset), folders for the Character Pool, drag-to-reorder and sorting for Scene Presets, a one-click button for the GM to hide every character on stage and bring them back, and name plates that scale with each player's screen, Foundry interface scale and font size without overlapping. Uses your existing Cast & Scene data; nothing needs to be recreated.",
+  "version": "1.3.0",
   "authors": [
     {
       "name": "FruityOwl"
@@ -14,7 +14,8 @@
   },
   "esmodules": [
     "scripts/main.js",
-    "scripts/stage-scaling.js"
+    "scripts/stage-scaling.js",
+    "scripts/hide-cast.js"
   ],
   "styles": [
     "styles/main.css"

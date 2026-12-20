@@ -245,12 +245,6 @@ body.theme-light .cnsmf-palette-local-hide { border-color: rgba(58,51,43,.20); b
 body.theme-light .cnsmf-palette-local-hide:hover:not(:disabled) { border-color: rgba(138,104,42,.48); background: rgba(138,104,42,.10); color: #3d2d12; }
 body.theme-light .cnsmf-palette-local-hide.is-active { border-color: rgba(138,104,42,.68); background: rgba(138,104,42,.17); color: #3b2a0d; }
 
-/* The Stage (characters, names, background dimming) disappears on this screen
-   only. It stays visible in Move mode and while a character is being edited. */
-body.cnsmf-local-hide #fvn-stage:not(.cnsmf-moving):not(:has(.fvn-stage__portrait-wrap--preview)) {
-  opacity: 0 !important;
-  visibility: hidden !important;
-}
 /* Reminder on the Quick Access launcher while the Stage is hidden for you. */
 body.cnsmf-local-hide #fvn-scene-palette .fvn-scene-palette__toggle { position: relative; }
 body.cnsmf-local-hide #fvn-scene-palette .fvn-scene-palette__toggle::after {

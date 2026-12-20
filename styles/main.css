@@ -227,8 +227,33 @@ body.theme-light .cnsmf-folder.is-drop-target > .cnsmf-folder__header { border-c
   height: calc(min(var(--fvn-safe-height), var(--fvn-safe-width) / var(--cnsmf-design-aspect, 1.5)) * 0.75);
 }
 
-/* Hide all / bring back (scripts/hide-cast.js): gold while a cast is hidden. */
-[data-tool="cnsmf-hide-cast"].cnsmf-hide-cast--restore,
-[data-tool="cnsmf-hide-cast"].cnsmf-hide-cast--restore i {
-  color: var(--fvn-gold, #c8a96b);
+
+/* ---------------------------------------------------------------------------
+   Hide for me (scripts/local-hide.js): GM-only, this screen only.
+   --------------------------------------------------------------------------- */
+/* Quick Access: "Hide all", "Show names" and "Hide for me" share one row. */
+.fvn-scene-palette__utility-row.cnsmf-utility-row--three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.fvn-scene-palette__utility-row.cnsmf-utility-row--three > button { min-width: 0; padding: 0 6px; }
+.fvn-scene-palette__utility-row.cnsmf-utility-row--three > button span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cnsmf-palette-local-hide {
+  min-height: 34px; display: flex; align-items: center; justify-content: center; gap: 6px;
+  border: 1px solid rgba(200,169,107,.32); border-radius: 6px;
+  background: rgba(200,169,107,.08); color: #e9dfcb; font-size: .75rem;
+}
+.cnsmf-palette-local-hide.is-active { border-color: rgba(242,209,142,.95); background: rgba(200,169,107,.25); color: #fff4d4; }
+body.theme-light .cnsmf-palette-local-hide { border-color: rgba(58,51,43,.20); background: rgba(255,255,255,.52); color: #4b433b; }
+body.theme-light .cnsmf-palette-local-hide:hover:not(:disabled) { border-color: rgba(138,104,42,.48); background: rgba(138,104,42,.10); color: #3d2d12; }
+body.theme-light .cnsmf-palette-local-hide.is-active { border-color: rgba(138,104,42,.68); background: rgba(138,104,42,.17); color: #3b2a0d; }
+
+/* The Stage (characters, names, background dimming) disappears on this screen
+   only. It stays visible in Move mode and while a character is being edited. */
+body.cnsmf-local-hide #fvn-stage:not(.cnsmf-moving):not(:has(.fvn-stage__portrait-wrap--preview)) {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
+/* Reminder on the Quick Access launcher while the Stage is hidden for you. */
+body.cnsmf-local-hide #fvn-scene-palette .fvn-scene-palette__toggle { position: relative; }
+body.cnsmf-local-hide #fvn-scene-palette .fvn-scene-palette__toggle::after {
+  content: ""; position: absolute; top: 2px; right: 2px; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--fvn-gold, #c8a96b); box-shadow: 0 0 0 2px rgba(20,18,24,.9);
 }

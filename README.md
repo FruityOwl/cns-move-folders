@@ -5,7 +5,7 @@ An unofficial add-on for the [Cast & Scene](https://github.com/DungeonMaxter/cas
 - **Move mode:** drag characters around the stage directly instead of opening each character's editor.
 - **Character Pool folders:** organise a long Character Pool into folders and subfolders.
 - **Scene preset order:** drag presets into the order you want, or sort them by name or creation date.
-- **Hide all / bring back:** one GM button next to the Cast & Scene Director button hides every character on stage and brings the same cast back with a second click.
+- **Hide for me (GM):** a Quick Access button that hides the characters on the GM's own screen to read the map and notes, while players keep seeing them.
 - **Name plates for every screen:** character names scale with each player's screen, Foundry interface scale and font size, and no longer overlap.
 
 It works on top of your existing Cast & Scene world. Scene presets, positions, names and the Character Pool are used as they are; nothing has to be recreated. This add-on contains no Cast & Scene code. You need Cast & Scene installed and active.
@@ -52,17 +52,17 @@ Folders and folder membership are stored in this add-on's own world settings. Ca
 - Sorting only changes how the list is shown and is remembered per browser; your manual order is kept. Pick **Manual** to get it back. Dragging while a sort is on switches to Manual and keeps the order you see.
 - Cast & Scene stores no creation dates. It does only ever add presets to the end of its list, so the first time this add-on runs it records that order as oldest to newest, then adds new presets as they appear. Presets made while the add-on is disabled are counted from when it next runs.
 
-## Hide all / bring back
+## Hide for me (GM)
 
-A GM-only button in Foundry's left toolbar (**Token** tools), right below Cast & Scene's Director button:
+In **Quick Access**, the row with **Hide all** and **Show names** has a third button, **Hide for me**:
 
-- **Eye with a slash:** characters are on stage. Click to hide all of them at once (Cast & Scene's own *Hide all*; dim, names and camera settings stay as they are).
-- **Gold eye:** a cast is hidden. Click to bring exactly the same characters back: same positions, images, silhouettes and Spotlight. The tooltip shows how many.
-- The hidden cast is remembered per scene, survives a reload, and is forgotten as soon as characters are shown any other way, so an old cast never pops back by accident.
-- Optional: assign a key to *Cast & Scene: hide all characters / bring them back* in **Configure Controls**, or use a Script macro:
+- It hides the characters, their names and the background dimming **on your screen only**, so you can read the map, notes and journals underneath. Players, other GMs and the Streamer view keep seeing the characters; nothing is saved or sent to anyone.
+- While it is on, the button reads **Show for me** and the Quick Access launcher shows a small gold dot as a reminder. Click again to see the stage.
+- The stage shows again by itself while **Move characters** is on or a character is being edited, and after a page reload.
+- Optional: assign a key to *Cast & Scene: hide the characters on my screen only* in **Configure Controls**, or use a Script macro:
 
 ```js
-game.modules.get("cns-move-folders").api.toggleHideCast();
+game.modules.get("cns-move-folders").api.toggleLocalHide();
 ```
 
 ## Name plates for every screen
@@ -80,7 +80,7 @@ All of these are in **Configure Settings → Move & Folders for Cast & Scene**. 
 ## Compatibility
 
 - Foundry VTT 14, Cast & Scene 1.0.0 or newer (tested with 1.0.0 and 1.2.0; name plate scaling tested with 1.2.0).
-- The add-on attaches to Cast & Scene's Director, Quick Access, Stage and Token tools button. A future Cast & Scene update that changes those could require an update here.
+- The add-on attaches to Cast & Scene's Director, Quick Access and Stage. A future Cast & Scene update that changes those could require an update here.
 
 ## Releasing a new version
 

@@ -4,7 +4,7 @@ An unofficial add-on for the [Cast & Scene](https://github.com/DungeonMaxter/cas
 
 - **Move mode:** drag characters around the stage and resize them directly instead of opening each character's editor.
 - **Lower characters below the edge:** sink a tall character below the visible bottom of the stage to line up everyone's heights.
-- **Images follow the Character Pool:** change a character's picture once and its copies in all scene presets update.
+- **Scene presets follow the Character Pool:** change a character's picture or add a variant once, and its copies in all scene presets get it.
 - **Character Pool folders:** organise a long Character Pool into folders and subfolders.
 - **Scene preset order:** drag presets into the order you want, or sort them by name or creation date.
 - **Hide for me (GM):** a Quick Access button that hides the characters on the GM's own screen to read the map and notes, while players keep seeing them.
@@ -36,14 +36,14 @@ Then enable **Move & Folders for Cast & Scene** (and Cast & Scene) in your world
 game.modules.get("cns-move-folders").api.toggleMoveMode();
 ```
 
-## Images follow the Character Pool
+## Scene presets follow the Character Pool
 
-Cast & Scene copies a character's pictures into a scene preset and never looks back at the original. With this add-on:
+Cast & Scene copies a character's pictures and variants into a scene preset and never looks back at the original. With this add-on:
 
-- When you change the picture of a character in the **Character Pool** (or the picture of one of its variants), its copies in all scene presets change too, including characters on stage right now.
-- If a copy already used a different picture than the pool character, you are asked before it is replaced.
-- For copies that went out of date earlier: right-click the character in the Character Pool and choose **Update images in scene presets**.
-- Only pictures are updated. Position, size, name and which variant is active stay as set in each preset, and variants newly added to the pool character are not added to existing copies.
+- **Pictures:** when you change a character's picture in the **Character Pool** (or the picture of one of its variants), its copies in all scene presets change too, including characters on stage right now. If a copy already used a different picture, you are asked before it is replaced.
+- **Variants:** a variant added to a pool character is added to its copies, so it can be picked in Quick Access. In Cast & Scene 1.1 and newer it also takes a free Quick Variant slot (six at most).
+- **Characters that are already out of date:** the button with the round arrows next to *New folder* in the Character Pool adds missing variants to every scene preset, after showing what it will change. To update one character, pictures included, right-click it and choose **Update images and variants in scene presets**.
+- Variants are only ever added. None is removed, renamed or reordered, the active one stays active, and position, size and name stay as set in each preset. A variant you removed from a preset only comes back through the two commands above, and one you already added there by hand (same name or picture) is not added twice.
 
 ## Character Pool folders
 
@@ -92,7 +92,8 @@ All of these are in **Configure Settings → Move & Folders for Cast & Scene**. 
 
 ## Compatibility
 
-- Foundry VTT 14, Cast & Scene 1.0.0 or newer (tested with 1.0.0 and 1.2.0; name plate scaling tested with 1.2.0).
+- Foundry VTT 14, Cast & Scene 1.0.0 or newer (tested with 1.0.0, 1.1.0 and 1.2.0).
+- In Cast & Scene 1.0 the character editor could be taller than its window, with **Save** out of reach. This add-on makes it scroll and keeps the buttons in view.
 - The add-on attaches to Cast & Scene's Director, Quick Access and Stage. A future Cast & Scene update that changes those could require an update here.
 
 ## Releasing a new version

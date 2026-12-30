@@ -150,13 +150,29 @@ body.theme-light #fvn-scene-palette .cnsmf-palette-move.is-active {
 }
 
 /* ---------- Pool folders: toolbar and editor ---------- */
-#fvn-director .cnsmf-new-folder { width: 34px; padding: 0; }
+#fvn-director .cnsmf-new-folder,
+#fvn-director .cnsmf-add-variants { width: 34px; padding: 0; }
 #fvn-director:not(.fvn-director--pool-mode) .cnsmf-new-folder,
+#fvn-director:not(.fvn-director--pool-mode) .cnsmf-add-variants,
 #fvn-director:not(.fvn-director--pool-mode) .cnsmf-folder-field { display: none !important; }
-#fvn-director.fvn-director--pool-mode .fvn-toolbar { grid-template-columns: minmax(0, 1fr) 34px auto; }
+#fvn-director.fvn-director--pool-mode .fvn-toolbar { grid-template-columns: minmax(0, 1fr) 34px 34px auto; }
 @media (max-width: 620px) {
-  #fvn-director.fvn-director--pool-mode .fvn-toolbar { grid-template-columns: minmax(0, 1fr) 34px; }
+  #fvn-director.fvn-director--pool-mode .fvn-toolbar { grid-template-columns: minmax(0, 1fr) 34px 34px; }
   #fvn-director.fvn-director--pool-mode .fvn-toolbar > .fvn-primary { grid-column: 1 / -1; }
+}
+/* Cast & Scene 1.0 cuts off its character editor when it is taller than the
+   window, Save button included. Scroll it and keep the buttons in view, as
+   Cast & Scene 1.1 and newer do by themselves. */
+#fvn-director.fvn-director--editor-mode:not(:has(.fvn-editor__scroll)) .fvn-director__body { overflow: hidden auto; }
+#fvn-director.fvn-director--editor-mode:not(:has(.fvn-editor__scroll)) .fvn-director__content { height: auto; overflow: visible; }
+#fvn-director.fvn-director--editor-mode .fvn-editor:not(:has(.fvn-editor__scroll)) .fvn-editor__actions {
+  position: sticky;
+  bottom: -16px;
+  z-index: 5;
+  margin: 12px -16px -16px;
+  padding: 10px 16px 12px;
+  border-top: 1px solid var(--fvn-border, rgba(255, 255, 255, .14));
+  background: var(--fvn-dark, rgba(19, 18, 22, .97));
 }
 #fvn-director .cnsmf-folder-field { display: block; margin-bottom: 10px; }
 #fvn-director .cnsmf-folder-field select { width: 100%; }
@@ -312,3 +328,8 @@ body.cnsmf-local-hide #fvn-scene-palette .fvn-scene-palette__toggle::after {
   translate: 0 calc(var(--cnsmf-camera-drop, 0) * -1 * var(--cnsmf-drop-unit));
   transition-property: transform, translate;
 }
+
+/* Cast & Scene 1.0: variant lists of neighbouring characters overlapped. */
+#fvn-scene-palette .fvn-scene-palette__item { min-width: 0; }
+#fvn-scene-palette .fvn-scene-palette__item .fvn-variant-select { flex: none; width: 100%; min-width: 0; box-sizing: border-box; }
+#fvn-scene-palette .fvn-scene-palette__item .fvn-variant-select select { width: 100%; min-width: 0; max-width: 100%; }

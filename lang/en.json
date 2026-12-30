@@ -56,12 +56,16 @@
     "LocalHideTooltipOn": "The characters are hidden on your screen only; players still see them. Click to show them again.",
     "KeybindingLocalHide": "Cast & Scene: hide the characters on my screen only",
     "KeybindingLocalHideHint": "GM only. Hides the Cast & Scene Stage on this screen so the map and notes are readable; players keep seeing the characters. No default key is assigned.",
-    "ImagesUpdate": "Update images in scene presets",
-    "ImagesUpdated": "Images updated in scene presets: {count}",
-    "ImagesUpToDate": "{name}: the images in all scene presets are already up to date.",
     "ImagesUpdateConfirm": "Scene preset copies of {name} with a different image: {count}. Replace their images with the ones from the Character Pool?",
     "ImagesDifferConfirm": "Some scene preset copies of {name} already used a different image than the Character Pool: {count}. Replace those as well?",
     "ResizeTooltip": "Drag to resize this character",
-    "MoveSaveFailed": "The character's new position could not be saved."
+    "MoveSaveFailed": "The character's new position could not be saved.",
+    "PresetsUpdate": "Update images and variants in scene presets",
+    "PresetsUpdated": "Characters updated in scene presets: {count}",
+    "PresetsUpToDate": "{name}: images and variants in all scene presets are already up to date.",
+    "VariantsAdd": "Add missing variants to scene presets",
+    "VariantsAddConfirm": "Characters in scene presets that lack variants from the Character Pool: {count} ({names}). Add the missing variants? Nothing else about them changes.",
+    "VariantsUpToDate": "All characters in scene presets already have their variants from the Character Pool.",
+    "PresetsUpdateFailed": "The scene presets could not be updated from the Character Pool."
   }
 }

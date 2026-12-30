@@ -3,7 +3,8 @@
 // `CastAndScene` API, its world settings and the elements it renders.
 
 import { DROP_FIELD, applyDrops, applyPlacement, dropOf, dropUnitRatio, labelOf, measureHeadDistance, placements } from "./stage-drop.js";
-import { ImageSync } from "./image-sync.js";
+import { PoolSync } from "./pool-sync.js";
+import { enqueue } from "./write-queue.js";
 
 const MODULE_ID = "cns-move-folders";
 const CNS_ID = "cast-and-scene";
@@ -53,7 +54,6 @@ function castSetting(key, fallback) {
 class MoveMode {
   static enabled = false;
   static drag = null;
-  static saving = Promise.resolve();
   static handleFrame = null;
 
   static stage() {
@@ -283,12 +283,10 @@ class MoveMode {
   }
 
   // Keep the character where it was let go until the save has come back, or it
-  // would jump to its old place and back. Saves run one after another, because
-  // each one rewrites Cast & Scene's whole character list.
+  // would jump to its old place and back.
   static release(drag) {
     const placement = drag.placement;
-    this.saving = this.saving
-      .then(() => this.save(drag.characterId, placement))
+    void enqueue(() => this.save(drag.characterId, placement))
       .catch((error) => {
         console.error(`${MODULE_ID} | Could not save the character's position`, error);
         ui.notifications.error(t("MoveSaveFailed"));
@@ -874,7 +872,14 @@ class DirectorUI {
     button.title = t("NewFolder");
     button.setAttribute("aria-label", t("NewFolder"));
     button.innerHTML = '<i class="fa-solid fa-folder-plus"></i>';
-    toolbar.insertBefore(button, toolbar.querySelector('[data-action="new-character"]'));
+    const sync = document.createElement("button");
+    sync.type = "button";
+    sync.className = "cnsmf-add-variants";
+    sync.dataset.cnsmfAction = "add-variants";
+    sync.title = t("VariantsAdd");
+    sync.setAttribute("aria-label", t("VariantsAdd"));
+    sync.innerHTML = '<i class="fa-solid fa-rotate"></i>';
+    toolbar.querySelector('[data-action="new-character"]')?.before(button, sync);
   }
 
   static injectEditorField(panel) {
@@ -956,6 +961,7 @@ class DirectorUI {
       switch (action) {
         case "toggle-move": MoveMode.set(); break;
         case "new-folder": await this.createFolder(); break;
+        case "add-variants": await PoolSync.addAllMissingVariants(); break;
         case "toggle-folder":
           if (!event.target.closest("input, label, button")) this.toggleFolder(button.closest("[data-cnsmf-folder-id]"));
           break;
@@ -1232,12 +1238,12 @@ class ContextMenu {
     if (!menu || menu.querySelector("[data-cnsmf-menu]") || !DirectorUI.isPoolMode()) return;
     const anchor = menu.querySelector('[data-context-action="context-add-pool-character"]');
     const holder = document.createElement("div");
-    holder.innerHTML = this.button("move-character", "fa-folder-tree", t("MoveToFolder")) + this.button("update-images", "fa-images", t("ImagesUpdate"));
+    holder.innerHTML = this.button("move-character", "fa-folder-tree", t("MoveToFolder")) + this.button("update-presets", "fa-rotate", t("PresetsUpdate"));
     const [item, updateItem] = holder.children;
     if (anchor) anchor.after(item, updateItem); else menu.prepend(item, updateItem);
     updateItem.addEventListener("click", async () => {
       menu.remove();
-      await ImageSync.updateCopies(characterId);
+      await PoolSync.updateCopies(characterId);
     });
     item.addEventListener("click", async () => {
       menu.remove();
@@ -1407,7 +1413,7 @@ Hooks.once("ready", () => {
   }
   MoveMode.activate();
   ContextMenu.activate();
-  ImageSync.activate();
+  PoolSync.activate();
   void PresetOrder.recordCreation();
   // Cast & Scene saves its presets without telling its own windows, or other GMs'.
   Hooks.on("createSetting", (setting) => PresetOrder.onSettingChanged(setting));

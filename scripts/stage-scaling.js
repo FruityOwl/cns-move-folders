@@ -6,6 +6,8 @@
 // through CSS variables, a class and data attributes; Cast & Scene keeps writing
 // positions and sizes exactly as before.
 
+import { applyDrops } from "./stage-drop.js";
+
 const MODULE_ID = "cns-move-folders";
 const CNS_ID = "cast-and-scene";
 
@@ -114,7 +116,8 @@ const StageScaling = {
     // Cast & Scene creates its Stage on <body> on demand.
     new MutationObserver(() => this.attach()).observe(document.body, { childList: true });
     Hooks.on("updateSetting", (changed) => {
-      if (String(changed?.key ?? "").startsWith(`${CNS_ID}.name`)) this.schedule();
+      const changedKey = String(changed?.key ?? "");
+      if (changedKey.startsWith(`${CNS_ID}.name`) || changedKey === `${CNS_ID}.stageState`) this.schedule();
     });
     this.attach();
   },
@@ -152,6 +155,7 @@ const StageScaling = {
     if (rect.width < 1 || rect.height < 1) return;
 
     this.applyComposition(stage, rect);
+    applyDrops(stage);
     const basePx = NAME_SIZES[castSetting("nameSize", "small")] ?? NAME_SIZES.small;
     const minScale = MIN_FONT / basePx;
     stage.classList.toggle("cnsmf-nameplates", true);

@@ -3,6 +3,8 @@
 An unofficial add-on for the [Cast & Scene](https://github.com/DungeonMaxter/cast-and-scene) module for Foundry VTT. It adds:
 
 - **Move mode:** drag characters around the stage directly instead of opening each character's editor.
+- **Lower characters below the edge:** sink a tall character below the visible bottom of the stage to line up everyone's heights.
+- **Images follow the Character Pool:** change a character's picture once and its copies in all scene presets update.
 - **Character Pool folders:** organise a long Character Pool into folders and subfolders.
 - **Scene preset order:** drag presets into the order you want, or sort them by name or creation date.
 - **Hide for me (GM):** a Quick Access button that hides the characters on the GM's own screen to read the map and notes, while players keep seeing them.
@@ -25,12 +27,22 @@ Then enable **Move & Folders for Cast & Scene** (and Cast & Scene) in your world
 - Click **Move characters** in the Cast & Scene Director (Stage section) or in Quick Access.
 - While it is on, a dashed outline and a hint show on the stage, and every character currently on stage can be dragged.
 - Each drop saves the new X/Y into that character's scene preset and updates the live stage, so players and OBS/Streamer clients follow the move. Scale, layer order, Spotlight and Camera Focus framing are unchanged. Dragging also works while Camera Focus is zoomed in.
+- Keep dragging **past the bottom edge** to lower a character below the visible part of the stage, for example to bring a tall character's head level with the others. At least a small part stays visible so it can be dragged back up. Heads that are level on the GM's screen stay level on every player's screen; names at the base stay on the visible edge, and Camera Focus still aims at the face.
 - Click **Done moving** or press **Esc** to finish. Move mode is local to the GM who turned it on.
 - Optional: assign a key to *Move characters on stage: on / off* in **Configure Controls**, or use a Script macro:
 
 ```js
 game.modules.get("cns-move-folders").api.toggleMoveMode();
 ```
+
+## Images follow the Character Pool
+
+Cast & Scene copies a character's pictures into a scene preset and never looks back at the original. With this add-on:
+
+- When you change the picture of a character in the **Character Pool** (or the picture of one of its variants), its copies in all scene presets change too, including characters on stage right now.
+- If a copy already used a different picture than the pool character, you are asked before it is replaced.
+- For copies that went out of date earlier: right-click the character in the Character Pool and choose **Update images in scene presets**.
+- Only pictures are updated. Position, size, name and which variant is active stay as set in each preset, and variants newly added to the pool character are not added to existing copies.
 
 ## Character Pool folders
 

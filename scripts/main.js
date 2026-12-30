@@ -2,6 +2,9 @@
 // An unofficial add-on. It talks to Cast & Scene only through its public
 // `CastAndScene` API, its world settings and the elements it renders.
 
+import { DROP_FIELD, dropOf, dropUnitRatio, setDrop } from "./stage-drop.js";
+import { ImageSync } from "./image-sync.js";
+
 const MODULE_ID = "cns-move-folders";
 const CNS_ID = "cast-and-scene";
 const FOLDERS_SETTING = "poolFolders";
@@ -21,6 +24,8 @@ const PRESET_SORTS = {
 const t = (key, data = null) => data ? game.i18n.format(`CNSMF.${key}`, data) : game.i18n.localize(`CNSMF.${key}`);
 const isGM = () => Boolean(game.user?.isGM);
 const castAndSceneReady = () => Boolean(game.modules?.get(CNS_ID)?.active && globalThis.CastAndScene);
+// Share of a lowered character that stays visible, so it can be dragged back up.
+const MIN_VISIBLE = 0.15;
 const clamp01 = (value) => Math.min(1, Math.max(0, Number(value) || 0));
 
 function escapeHtml(value) {
@@ -99,6 +104,9 @@ class MoveMode {
 
     const x = clamp01(portrait.x);
     const y = clamp01(portrait.y);
+    const drop = dropOf(portrait);
+    const dropUnit = dropUnitRatio(stage);
+    const bottom = y + drop * dropUnit;
     const label = stage.querySelector(`.fvn-stage__nameplate[data-nameplate-id="${CSS.escape(String(portrait.id))}"]`);
     const drag = {
       pointerId: event.pointerId,
@@ -106,12 +114,17 @@ class MoveMode {
       portrait,
       startX: x,
       startY: y,
+      startDrop: drop,
       x,
       y,
+      drop,
+      dropUnit,
+      // Past 100 % the character sinks below the Stage's visible edge.
+      maxBottom: Math.max(bottom, 1 + (wrap.getBoundingClientRect().height / rect.height) * (1 - MIN_VISIBLE)),
       startClientX: event.clientX,
       startClientY: event.clientY,
       grabOffsetX: event.clientX - (rect.left + x * rect.width),
-      grabOffsetY: event.clientY - (rect.top + y * rect.height),
+      grabOffsetY: event.clientY - (rect.top + bottom * rect.height),
       label,
       labelLeft: label?.style.left ?? "",
       labelTop: label?.style.top ?? "",
@@ -125,7 +138,7 @@ class MoveMode {
       if (endEvent.pointerId !== drag.pointerId || this.drag !== drag) return;
       if (endEvent.type === "pointercancel") return this.cancel();
       this.finish();
-      if (drag.moved) void this.save(drag.portrait.characterId ?? drag.portrait.id, drag.x, drag.y);
+      if (drag.moved) void this.save(drag.portrait.characterId ?? drag.portrait.id, drag.x, drag.y, drag.drop);
     };
     drag.detach = () => {
       window.removeEventListener("pointermove", move, true);
@@ -149,9 +162,12 @@ class MoveMode {
     if (!drag.moved && Math.hypot(event.clientX - drag.startClientX, event.clientY - drag.startClientY) < 3) return;
     drag.moved = true;
     drag.x = clamp01((event.clientX - drag.grabOffsetX - rect.left) / rect.width);
-    drag.y = clamp01((event.clientY - drag.grabOffsetY - rect.top) / rect.height);
+    const bottom = Math.min(drag.maxBottom, Math.max(0, (event.clientY - drag.grabOffsetY - rect.top) / rect.height));
+    drag.y = Math.min(1, bottom);
+    drag.drop = (bottom - drag.y) / drag.dropUnit;
     drag.wrap.style.left = `${drag.x * 100}%`;
     drag.wrap.style.top = `${drag.y * 100}%`;
+    setDrop(drag.wrap, drag.label, drag.drop);
     if (!drag.label) return;
     if (drag.floatingLabel) {
       drag.label.style.left = `${(Number.parseFloat(drag.labelLeft) || 0) + event.clientX - drag.startClientX}px`;
@@ -178,6 +194,7 @@ class MoveMode {
     if (!drag) return;
     drag.wrap.style.left = `${drag.startX * 100}%`;
     drag.wrap.style.top = `${drag.startY * 100}%`;
+    setDrop(drag.wrap, drag.label, drag.startDrop);
     if (drag.label) {
       drag.label.style.left = drag.labelLeft;
       drag.label.style.top = drag.labelTop;
@@ -185,10 +202,10 @@ class MoveMode {
   }
 
   // One write for the Scene Preset character, one for the live Stage.
-  static async save(characterId, x, y) {
+  static async save(characterId, x, y, drop = 0) {
     if (!isGM() || !castAndSceneReady()) return false;
-    const round = (value) => Math.round(clamp01(value) * 10000) / 10000;
-    const position = { x: round(x), y: round(y) };
+    const round = (value) => Math.round(value * 10000) / 10000;
+    const position = { x: round(clamp01(x)), y: round(clamp01(y)), [DROP_FIELD]: round(dropOf({ [DROP_FIELD]: drop })) };
     const library = foundry.utils.deepClone(castSetting("characterLibrary", []));
     const entry = Array.isArray(library) ? library.find((item) => String(item?.id) === String(characterId)) : null;
     if (entry) {
@@ -1108,9 +1125,13 @@ class ContextMenu {
     if (!menu || menu.querySelector("[data-cnsmf-menu]") || !DirectorUI.isPoolMode()) return;
     const anchor = menu.querySelector('[data-context-action="context-add-pool-character"]');
     const holder = document.createElement("div");
-    holder.innerHTML = this.button("move-character", "fa-folder-tree", t("MoveToFolder"));
-    const item = holder.firstElementChild;
-    if (anchor) anchor.after(item); else menu.prepend(item);
+    holder.innerHTML = this.button("move-character", "fa-folder-tree", t("MoveToFolder")) + this.button("update-images", "fa-images", t("ImagesUpdate"));
+    const [item, updateItem] = holder.children;
+    if (anchor) anchor.after(item, updateItem); else menu.prepend(item, updateItem);
+    updateItem.addEventListener("click", async () => {
+      menu.remove();
+      await ImageSync.updateCopies(characterId);
+    });
     item.addEventListener("click", async () => {
       menu.remove();
       await this.moveCharacter(characterId);
@@ -1279,6 +1300,7 @@ Hooks.once("ready", () => {
   }
   MoveMode.activate();
   ContextMenu.activate();
+  ImageSync.activate();
   void PresetOrder.recordCreation();
   // Cast & Scene saves its presets without telling its own windows, or other GMs'.
   Hooks.on("createSetting", (setting) => PresetOrder.onSettingChanged(setting));

@@ -251,3 +251,18 @@ body.cnsmf-local-hide #fvn-scene-palette .fvn-scene-palette__toggle::after {
   content: ""; position: absolute; top: 2px; right: 2px; width: 10px; height: 10px;
   border-radius: 50%; background: var(--fvn-gold, #c8a96b); box-shadow: 0 0 0 2px rgba(20,18,24,.9);
 }
+
+/* ---------------------------------------------------------------------------
+   Characters lowered below the visible edge (scripts/stage-drop.js). The unit
+   shrinks with the portraits, so aligned heads stay aligned on every screen.
+   --------------------------------------------------------------------------- */
+#fvn-stage { --cnsmf-drop-unit: var(--fvn-safe-height); }
+#fvn-stage.cnsmf-composition {
+  --cnsmf-drop-unit: min(var(--fvn-safe-height), calc(var(--fvn-safe-width) / var(--cnsmf-design-aspect, 1.5)));
+}
+#fvn-stage .fvn-stage__portrait-wrap { translate: 0 calc(var(--cnsmf-drop, 0) * var(--cnsmf-drop-unit)); }
+#fvn-stage .fvn-stage__nameplate { margin-top: calc(var(--cnsmf-label-drop, 0) * var(--cnsmf-drop-unit)); }
+#fvn-stage .fvn-stage__camera-world {
+  translate: 0 calc(var(--cnsmf-camera-drop, 0) * -1 * var(--cnsmf-drop-unit));
+  transition-property: transform, translate;
+}

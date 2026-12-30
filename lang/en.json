@@ -2,8 +2,8 @@
   "CNSMF": {
     "MoveStart": "Move characters",
     "MoveStop": "Done moving",
-    "MoveTooltip": "Drag the characters on stage directly. Each drop is saved to that character's scene preset and shown to players.",
-    "MoveHint": "Move mode: drag characters to reposition them. Positions are saved to their scene preset. Press Esc or Done moving to finish.",
+    "MoveTooltip": "Drag the characters on stage directly, also below the bottom edge to line up their heights. Each drop is saved to that character's scene preset and shown to players.",
+    "MoveHint": "Move mode: drag characters to reposition them. Drag below the bottom edge to lower a tall character. Positions are saved to their scene preset. Press Esc or Done moving to finish.",
     "KeybindingMove": "Move characters on stage: on / off",
     "KeybindingMoveHint": "Drag characters on stage to reposition them; positions are saved to their scene preset. No default key is assigned.",
     "RequiresCastAndScene": "Move & Folders for Cast & Scene needs the Cast & Scene module to be active.",
@@ -55,6 +55,11 @@
     "LocalHideTooltip": "Hide the characters on your screen only, to see the map and notes. Players keep seeing them; nothing changes for anyone else.",
     "LocalHideTooltipOn": "The characters are hidden on your screen only; players still see them. Click to show them again.",
     "KeybindingLocalHide": "Cast & Scene: hide the characters on my screen only",
-    "KeybindingLocalHideHint": "GM only. Hides the Cast & Scene Stage on this screen so the map and notes are readable; players keep seeing the characters. No default key is assigned."
+    "KeybindingLocalHideHint": "GM only. Hides the Cast & Scene Stage on this screen so the map and notes are readable; players keep seeing the characters. No default key is assigned.",
+    "ImagesUpdate": "Update images in scene presets",
+    "ImagesUpdated": "Images updated in scene presets: {count}",
+    "ImagesUpToDate": "{name}: the images in all scene presets are already up to date.",
+    "ImagesUpdateConfirm": "Scene preset copies of {name} with a different image: {count}. Replace their images with the ones from the Character Pool?",
+    "ImagesDifferConfirm": "Some scene preset copies of {name} already used a different image than the Character Pool: {count}. Replace those as well?"
   }
 }

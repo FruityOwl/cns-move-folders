@@ -2,8 +2,8 @@
   "CNSMF": {
     "MoveStart": "Move characters",
     "MoveStop": "Done moving",
-    "MoveTooltip": "Drag the characters on stage directly, also below the bottom edge to line up their heights. Each drop is saved to that character's scene preset and shown to players.",
-    "MoveHint": "Move mode: drag characters to reposition them. Drag below the bottom edge to lower a tall character. Positions are saved to their scene preset. Press Esc or Done moving to finish.",
+    "MoveTooltip": "Drag the characters on stage directly, also below the bottom edge to line up their heights, or resize them by the corner button. Each change is saved to that character's scene preset and shown to players.",
+    "MoveHint": "Drag characters to move them, also below the bottom edge. Drag the corner button to resize. Press Esc or Done moving to finish.",
     "KeybindingMove": "Move characters on stage: on / off",
     "KeybindingMoveHint": "Drag characters on stage to reposition them; positions are saved to their scene preset. No default key is assigned.",
     "RequiresCastAndScene": "Move & Folders for Cast & Scene needs the Cast & Scene module to be active.",
@@ -60,6 +60,8 @@
     "ImagesUpdated": "Images updated in scene presets: {count}",
     "ImagesUpToDate": "{name}: the images in all scene presets are already up to date.",
     "ImagesUpdateConfirm": "Scene preset copies of {name} with a different image: {count}. Replace their images with the ones from the Character Pool?",
-    "ImagesDifferConfirm": "Some scene preset copies of {name} already used a different image than the Character Pool: {count}. Replace those as well?"
+    "ImagesDifferConfirm": "Some scene preset copies of {name} already used a different image than the Character Pool: {count}. Replace those as well?",
+    "ResizeTooltip": "Drag to resize this character",
+    "MoveSaveFailed": "The character's new position could not be saved."
   }
 }

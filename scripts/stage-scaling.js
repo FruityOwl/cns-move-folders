@@ -6,7 +6,7 @@
 // through CSS variables, a class and data attributes; Cast & Scene keeps writing
 // positions and sizes exactly as before.
 
-import { applyDrops } from "./stage-drop.js";
+import { applyDrops, holdPlacements } from "./stage-drop.js";
 
 const MODULE_ID = "cns-move-folders";
 const CNS_ID = "cast-and-scene";
@@ -96,7 +96,10 @@ const StageScaling = {
     const schedule = () => this.schedule();
     window.addEventListener("resize", schedule, { passive: true });
     this.resizeObserver = new ResizeObserver(schedule);
-    this.stageObserver = new MutationObserver(schedule);
+    this.stageObserver = new MutationObserver(() => {
+      if (this.stage) holdPlacements(this.stage);
+      this.schedule();
+    });
 
     // Interface scale and font size changes rewrite <body> and <html> styles.
     // Foundry scales its sidebar with a CSS transform, which no ResizeObserver

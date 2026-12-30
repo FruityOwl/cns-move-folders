@@ -2,7 +2,7 @@
 
 An unofficial add-on for the [Cast & Scene](https://github.com/DungeonMaxter/cast-and-scene) module for Foundry VTT. It adds:
 
-- **Move mode:** drag characters around the stage directly instead of opening each character's editor.
+- **Move mode:** drag characters around the stage and resize them directly instead of opening each character's editor.
 - **Lower characters below the edge:** sink a tall character below the visible bottom of the stage to line up everyone's heights.
 - **Images follow the Character Pool:** change a character's picture once and its copies in all scene presets update.
 - **Character Pool folders:** organise a long Character Pool into folders and subfolders.
@@ -26,9 +26,10 @@ Then enable **Move & Folders for Cast & Scene** (and Cast & Scene) in your world
 
 - Click **Move characters** in the Cast & Scene Director (Stage section) or in Quick Access.
 - While it is on, a dashed outline and a hint show on the stage, and every character currently on stage can be dragged.
-- Each drop saves the new X/Y into that character's scene preset and updates the live stage, so players and OBS/Streamer clients follow the move. Scale, layer order, Spotlight and Camera Focus framing are unchanged. Dragging also works while Camera Focus is zoomed in.
+- Every character has a **resize button** at its top right corner (or the nearest visible point). Drag it to make the character bigger or smaller, from 25% to 300%; the feet stay in place.
+- Each change is saved into that character's scene preset and updates the live stage, so players and OBS/Streamer clients follow. The character stays where you put it while the change is being saved. Layer order, Spotlight and Camera Focus framing are unchanged. Dragging also works while Camera Focus is zoomed in.
 - Keep dragging **past the bottom edge** to lower a character below the visible part of the stage, for example to bring a tall character's head level with the others. At least a small part stays visible so it can be dragged back up. Heads that are level on the GM's screen stay level on every player's screen; names at the base stay on the visible edge, and Camera Focus still aims at the face.
-- Click **Done moving** or press **Esc** to finish. Move mode is local to the GM who turned it on.
+- Click **Done moving** or press **Esc** to finish. Pressing **Esc** in the middle of a drag puts the character back. Move mode is local to the GM who turned it on.
 - Optional: assign a key to *Move characters on stage: on / off* in **Configure Controls**, or use a Script macro:
 
 ```js

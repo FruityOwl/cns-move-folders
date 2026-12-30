@@ -2,7 +2,7 @@
 // An unofficial add-on. It talks to Cast & Scene only through its public
 // `CastAndScene` API, its world settings and the elements it renders.
 
-import { DROP_FIELD, dropOf, dropUnitRatio, setDrop } from "./stage-drop.js";
+import { DROP_FIELD, applyDrops, applyPlacement, dropOf, dropUnitRatio, labelOf, measureHeadDistance, placements } from "./stage-drop.js";
 import { ImageSync } from "./image-sync.js";
 
 const MODULE_ID = "cns-move-folders";
@@ -26,6 +26,9 @@ const isGM = () => Boolean(game.user?.isGM);
 const castAndSceneReady = () => Boolean(game.modules?.get(CNS_ID)?.active && globalThis.CastAndScene);
 // Share of a lowered character that stays visible, so it can be dragged back up.
 const MIN_VISIBLE = 0.15;
+// Cast & Scene's own limits for a character's scale.
+const MIN_SCALE = 0.25;
+const MAX_SCALE = 3;
 const clamp01 = (value) => Math.min(1, Math.max(0, Number(value) || 0));
 
 function escapeHtml(value) {
@@ -50,6 +53,8 @@ function castSetting(key, fallback) {
 class MoveMode {
   static enabled = false;
   static drag = null;
+  static saving = Promise.resolve();
+  static handleFrame = null;
 
   static stage() {
     return document.getElementById("fvn-stage");
@@ -77,6 +82,60 @@ class MoveMode {
     }
     hint.textContent = t("MoveHint");
     hint.hidden = !this.enabled;
+    if (this.enabled) this.trackHandles();
+  }
+
+  // One resize handle per character, on the top right corner of its picture or
+  // the nearest visible point. Runs only while Move mode is on, so the handles
+  // also follow Camera Focus and Cast & Scene's own transitions.
+  static trackHandles() {
+    if (this.handleFrame !== null) return;
+    const tick = () => {
+      this.handleFrame = this.enabled ? requestAnimationFrame(tick) : null;
+      this.placeHandles();
+    };
+    tick();
+  }
+
+  static placeHandles() {
+    const stage = this.stage();
+    if (!stage) return;
+    let layer = stage.querySelector(":scope > .cnsmf-resize-layer");
+    if (!this.enabled) {
+      layer?.remove();
+      for (const wrap of stage.querySelectorAll(".cnsmf-resize-target")) wrap.classList.remove("cnsmf-resize-target");
+      return;
+    }
+    if (!layer) {
+      layer = document.createElement("div");
+      layer.className = "cnsmf-resize-layer";
+      stage.appendChild(layer);
+    }
+    const stageRect = stage.getBoundingClientRect();
+    const half = 15;
+    const kept = new Set();
+    for (const wrap of stage.querySelectorAll(this.movable)) {
+      const rect = wrap.getBoundingClientRect();
+      const id = wrap.dataset.portraitId;
+      if (!rect.width || !rect.height) continue;
+      kept.add(id);
+      let handle = layer.querySelector(`[data-portrait-id="${CSS.escape(id)}"]`);
+      if (!handle) {
+        handle = document.createElement("button");
+        handle.type = "button";
+        handle.className = "cnsmf-resize-handle";
+        handle.dataset.portraitId = id;
+        handle.title = t("ResizeTooltip");
+        handle.setAttribute("aria-label", t("ResizeTooltip"));
+        handle.innerHTML = '<i class="fa-solid fa-up-right-and-down-left-from-center"></i>';
+        layer.appendChild(handle);
+      }
+      const clamp = (value, max) => Math.round(Math.min(max - half - 4, Math.max(half + 4, value)));
+      const position = `translate(${clamp(rect.right - stageRect.left, stageRect.width)}px, ${clamp(rect.top - stageRect.top, stageRect.height)}px)`;
+      if (handle.style.transform !== position) handle.style.transform = position;
+      wrap.classList.toggle("cnsmf-resize-target", handle.matches(":hover, .is-active"));
+    }
+    for (const handle of [...layer.children]) if (!kept.has(handle.dataset.portraitId)) handle.remove();
   }
 
   static activate() {
@@ -91,44 +150,58 @@ class MoveMode {
     }, true);
   }
 
+  static movable = ".fvn-stage__portrait-wrap:not(.fvn-stage__portrait-wrap--preview, .fvn-stage__portrait-wrap--exiting, .fvn-stage__portrait-wrap--editing-hidden)";
+
   static onPointerDown(event) {
     if (!this.enabled || event.button !== 0) return;
-    const wrap = event.target.closest?.("#fvn-stage .fvn-stage__portrait-wrap");
-    if (!wrap || wrap.matches(".fvn-stage__portrait-wrap--preview, .fvn-stage__portrait-wrap--exiting, .fvn-stage__portrait-wrap--editing-hidden")) return;
     const stage = this.stage();
-    const portrait = CastAndScene.getState().portraits.find((entry) => String(entry.id) === String(wrap.dataset.portraitId));
+    const handle = event.target.closest?.("#fvn-stage .cnsmf-resize-handle");
+    const wrap = handle
+      ? stage?.querySelector(`.fvn-stage__portrait-wrap[data-portrait-id="${CSS.escape(handle.dataset.portraitId)}"]`)
+      : event.target.closest?.("#fvn-stage .fvn-stage__portrait-wrap");
+    if (!wrap?.matches(this.movable) || this.drag) return;
+    const id = wrap.dataset.portraitId;
+    const portrait = CastAndScene.getState().portraits.find((entry) => String(entry.id) === id);
     // The portraits layer sits inside the camera world, so its client rect
     // already includes any Camera Focus zoom and pan.
-    const rect = stage?.querySelector(".fvn-stage__portraits")?.getBoundingClientRect();
+    const rect = stage.querySelector(".fvn-stage__portraits")?.getBoundingClientRect();
     if (!portrait || !rect?.width || !rect?.height) return;
 
-    const x = clamp01(portrait.x);
-    const y = clamp01(portrait.y);
-    const drop = dropOf(portrait);
+    // Grabbed again before the last save arrived: go on from where it is shown.
+    const held = placements.get(id) ?? null;
+    const label = labelOf(stage, wrap);
+    const scale = held?.scale ?? (Number(portrait.scale) || 1);
+    const start = held ?? {
+      x: clamp01(portrait.x),
+      y: clamp01(portrait.y),
+      drop: dropOf(portrait),
+      scale,
+      headDistance: measureHeadDistance(stage, wrap, label, scale)
+    };
     const dropUnit = dropUnitRatio(stage);
-    const bottom = y + drop * dropUnit;
-    const label = stage.querySelector(`.fvn-stage__nameplate[data-nameplate-id="${CSS.escape(String(portrait.id))}"]`);
+    const bottom = start.y + start.drop * dropUnit;
+    const wrapRect = wrap.getBoundingClientRect();
     const drag = {
       pointerId: event.pointerId,
+      id,
       wrap,
-      portrait,
-      startX: x,
-      startY: y,
-      startDrop: drop,
-      x,
-      y,
-      drop,
+      label,
+      handle: handle ?? null,
+      characterId: portrait.characterId ?? portrait.id,
+      held,
+      start,
+      placement: { ...start },
       dropUnit,
       // Past 100 % the character sinks below the Stage's visible edge.
-      maxBottom: Math.max(bottom, 1 + (wrap.getBoundingClientRect().height / rect.height) * (1 - MIN_VISIBLE)),
+      heightAtScaleOne: wrapRect.height / rect.height / start.scale,
+      startBottom: bottom,
       startClientX: event.clientX,
       startClientY: event.clientY,
-      grabOffsetX: event.clientX - (rect.left + x * rect.width),
+      grabOffsetX: event.clientX - (rect.left + start.x * rect.width),
       grabOffsetY: event.clientY - (rect.top + bottom * rect.height),
-      label,
-      labelLeft: label?.style.left ?? "",
-      labelTop: label?.style.top ?? "",
-      floatingLabel: Boolean(label?.closest(".fvn-stage__names--floating")),
+      // Resizing keeps the feet in place and follows the pointer towards them.
+      feetX: wrapRect.left + wrapRect.width / 2,
+      feetY: wrapRect.bottom,
       moved: false
     };
     const move = (moveEvent) => {
@@ -138,7 +211,7 @@ class MoveMode {
       if (endEvent.pointerId !== drag.pointerId || this.drag !== drag) return;
       if (endEvent.type === "pointercancel") return this.cancel();
       this.finish();
-      if (drag.moved) void this.save(drag.portrait.characterId ?? drag.portrait.id, drag.x, drag.y, drag.drop);
+      if (drag.moved) this.release(drag);
     };
     drag.detach = () => {
       window.removeEventListener("pointermove", move, true);
@@ -147,7 +220,8 @@ class MoveMode {
     };
     this.drag = drag;
     wrap.classList.add("cnsmf-dragging");
-    document.documentElement.classList.add("cnsmf-document-dragging");
+    handle?.classList.add("is-active");
+    document.documentElement.classList.add(handle ? "cnsmf-document-resizing" : "cnsmf-document-dragging");
     event.preventDefault();
     event.stopPropagation();
     window.addEventListener("pointermove", move, true);
@@ -161,21 +235,30 @@ class MoveMode {
     if (!drag || !rect?.width || !rect?.height) return;
     if (!drag.moved && Math.hypot(event.clientX - drag.startClientX, event.clientY - drag.startClientY) < 3) return;
     drag.moved = true;
-    drag.x = clamp01((event.clientX - drag.grabOffsetX - rect.left) / rect.width);
-    const bottom = Math.min(drag.maxBottom, Math.max(0, (event.clientY - drag.grabOffsetY - rect.top) / rect.height));
-    drag.y = Math.min(1, bottom);
-    drag.drop = (bottom - drag.y) / drag.dropUnit;
-    drag.wrap.style.left = `${drag.x * 100}%`;
-    drag.wrap.style.top = `${drag.y * 100}%`;
-    setDrop(drag.wrap, drag.label, drag.drop);
-    if (!drag.label) return;
-    if (drag.floatingLabel) {
-      drag.label.style.left = `${(Number.parseFloat(drag.labelLeft) || 0) + event.clientX - drag.startClientX}px`;
-      drag.label.style.top = `${(Number.parseFloat(drag.labelTop) || 0) + event.clientY - drag.startClientY}px`;
+    const placement = { ...drag.placement };
+    if (drag.handle) {
+      const armX = drag.startClientX - drag.feetX;
+      const armY = drag.startClientY - drag.feetY;
+      const reach = (event.clientX - drag.feetX) * armX + (event.clientY - drag.feetY) * armY;
+      const ratio = reach / Math.max(400, armX * armX + armY * armY);
+      placement.scale = Math.round(Math.min(MAX_SCALE, Math.max(MIN_SCALE, drag.start.scale * ratio)) * 1000) / 1000;
+      // A lowered character must not shrink away below the edge.
+      placement.drop = Math.min(drag.start.drop, this.maxDrop(drag, placement.scale));
+      drag.handle.dataset.scale = `${Math.round(placement.scale * 100)}%`;
     } else {
-      drag.label.style.left = `${drag.x * 100}%`;
-      drag.label.style.top = drag.labelTop.replace(/-?\d+(?:\.\d+)?%/, `${drag.y * 100}%`);
+      placement.x = clamp01((event.clientX - drag.grabOffsetX - rect.left) / rect.width);
+      const lowest = Math.max(drag.startBottom, 1 + this.maxDrop(drag, placement.scale) * drag.dropUnit);
+      const bottom = Math.min(lowest, Math.max(0, (event.clientY - drag.grabOffsetY - rect.top) / rect.height));
+      placement.y = Math.min(1, bottom);
+      placement.drop = (bottom - placement.y) / drag.dropUnit;
     }
+    drag.placement = placement;
+    placements.set(drag.id, placement);
+    applyPlacement(this.stage(), drag.wrap, drag.label, placement);
+  }
+
+  static maxDrop(drag, scale) {
+    return Math.max(0, drag.heightAtScaleOne * scale * (1 - MIN_VISIBLE)) / drag.dropUnit;
   }
 
   static finish() {
@@ -184,38 +267,58 @@ class MoveMode {
     if (drag) {
       drag.detach();
       drag.wrap.classList.remove("cnsmf-dragging");
+      drag.handle?.classList.remove("is-active");
+      drag.handle?.removeAttribute("data-scale");
     }
-    document.documentElement.classList.remove("cnsmf-document-dragging");
+    document.documentElement.classList.remove("cnsmf-document-dragging", "cnsmf-document-resizing");
     return drag;
   }
 
   static cancel() {
     const drag = this.finish();
-    if (!drag) return;
-    drag.wrap.style.left = `${drag.startX * 100}%`;
-    drag.wrap.style.top = `${drag.startY * 100}%`;
-    setDrop(drag.wrap, drag.label, drag.startDrop);
-    if (drag.label) {
-      drag.label.style.left = drag.labelLeft;
-      drag.label.style.top = drag.labelTop;
-    }
+    const stage = this.stage();
+    if (!drag || !stage) return;
+    if (drag.held) placements.set(drag.id, drag.held); else placements.delete(drag.id);
+    applyPlacement(stage, drag.wrap, drag.label, drag.start);
+  }
+
+  // Keep the character where it was let go until the save has come back, or it
+  // would jump to its old place and back. Saves run one after another, because
+  // each one rewrites Cast & Scene's whole character list.
+  static release(drag) {
+    const placement = drag.placement;
+    this.saving = this.saving
+      .then(() => this.save(drag.characterId, placement))
+      .catch((error) => {
+        console.error(`${MODULE_ID} | Could not save the character's position`, error);
+        ui.notifications.error(t("MoveSaveFailed"));
+        return false;
+      })
+      .then((saved) => {
+        if (placements.get(drag.id) !== placement) return;
+        placements.delete(drag.id);
+        const stage = this.stage();
+        if (!stage) return;
+        if (!saved) applyPlacement(stage, drag.wrap, drag.label, drag.start);
+        applyDrops(stage);
+      });
   }
 
   // One write for the Scene Preset character, one for the live Stage.
-  static async save(characterId, x, y, drop = 0) {
+  static async save(characterId, { x, y, drop, scale }) {
     if (!isGM() || !castAndSceneReady()) return false;
     const round = (value) => Math.round(value * 10000) / 10000;
-    const position = { x: round(clamp01(x)), y: round(clamp01(y)), [DROP_FIELD]: round(dropOf({ [DROP_FIELD]: drop })) };
+    const changes = { x: round(clamp01(x)), y: round(clamp01(y)), scale, [DROP_FIELD]: round(dropOf({ [DROP_FIELD]: drop })) };
     const library = foundry.utils.deepClone(castSetting("characterLibrary", []));
     const entry = Array.isArray(library) ? library.find((item) => String(item?.id) === String(characterId)) : null;
     if (entry) {
-      Object.assign(entry, position);
+      Object.assign(entry, changes);
       await game.settings.set(CNS_ID, "characterLibrary", library);
     }
     const state = CastAndScene.getState();
     const portrait = state.portraits.find((item) => String(item.characterId ?? item.id) === String(characterId));
     if (portrait) {
-      Object.assign(portrait, position);
+      Object.assign(portrait, changes);
       await CastAndScene.commitState(state);
     }
     return true;
@@ -777,6 +880,10 @@ class DirectorUI {
   static injectEditorField(panel) {
     const editor = panel.querySelector("[data-region='editor']");
     if (!editor || editor.querySelector(".cnsmf-folder-field")) return;
+    // Resizing on stage is finer than the slider's 5 % steps; without this the
+    // slider would round a character's size whenever it is edited and saved.
+    const scale = editor.querySelector('input[type="range"][name="scale"]');
+    if (scale) scale.step = "any";
     const field = document.createElement("label");
     field.className = "cnsmf-folder-field";
     field.innerHTML = `<span>${t("Folder")}</span><select name="cnsmfFolderId"></select>`;

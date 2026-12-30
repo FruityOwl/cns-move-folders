@@ -12,6 +12,11 @@ const CNS_ID = "cast-and-scene";
 export const DROP_FIELD = "cnsmfDrop";
 const MAX_DROP = 3;
 
+// Characters the GM is dragging, or has let go of while the save is still on its
+// way: portrait id -> { x, y, drop, scale, headDistance }. Until Cast & Scene's
+// saved state catches up, they stay exactly where they were put on this screen.
+export const placements = new Map();
+
 export function dropOf(character) {
   return Math.min(MAX_DROP, Math.max(0, Number(character?.[DROP_FIELD]) || 0));
 }
@@ -45,6 +50,70 @@ export function setDrop(wrap, label, drop) {
   setNumber(label, "--cnsmf-label-drop", follows ? drop : 0);
 }
 
+function setStyle(element, property, value) {
+  if (element.style.getPropertyValue(property) !== value) element.style.setProperty(property, value);
+}
+
+// Same placement Cast & Scene gives a portrait and its name, from a held
+// placement instead of the saved state.
+export function applyPlacement(stage, wrap, label, placement) {
+  const { x, y, drop, scale, headDistance } = placement;
+  setStyle(wrap, "left", `${x * 100}%`);
+  setStyle(wrap, "top", `${y * 100}%`);
+  setStyle(wrap, "--fvn-character-scale", String(scale));
+  setDrop(wrap, label, drop);
+  if (!label) return;
+  if (!label.closest(".fvn-stage__names--floating")) {
+    setStyle(label, "left", `${x * 100}%`);
+    setStyle(label, "top", headDistance ? `calc(${y * 100}% - ${headDistance * scale}px)` : `${y * 100}%`);
+    return;
+  }
+  const image = wrap.querySelector(".fvn-stage__portrait");
+  const stageRect = stage.getBoundingClientRect();
+  const imageRect = image?.getBoundingClientRect();
+  if (!imageRect?.height || !image.offsetHeight || !stageRect.width) return;
+  const halfWidth = Math.min(label.offsetWidth / 2, Math.max(0, stageRect.width / 2 - 4));
+  const height = Math.min(label.offsetHeight, Math.max(0, stageRect.height - 12));
+  const centerX = imageRect.left + imageRect.width / 2 - stageRect.left;
+  const bottom = imageRect.bottom - headDistance * imageRect.height / image.offsetHeight - stageRect.top;
+  setStyle(label, "left", `${Math.max(halfWidth + 4, Math.min(stageRect.width - halfWidth - 4, centerX))}px`);
+  setStyle(label, "top", `${Math.max(height + 12, Math.min(stageRect.height, bottom))}px`);
+}
+
+// How far above the feet Cast & Scene put the name, in unscaled portrait px
+// (0 for names at the base).
+export function measureHeadDistance(stage, wrap, label, scale) {
+  if (!label) return 0;
+  try {
+    if (game.settings.get(CNS_ID, "namePosition") !== "head") return 0;
+  } catch (_error) {
+    return 0;
+  }
+  if (!label.closest(".fvn-stage__names--floating")) {
+    return (Number.parseFloat(label.style.top.match(/-\s*([\d.]+)px/)?.[1]) || 0) / scale;
+  }
+  const image = wrap.querySelector(".fvn-stage__portrait");
+  const imageRect = image?.getBoundingClientRect();
+  if (!imageRect?.height) return 0;
+  const above = imageRect.bottom - stage.getBoundingClientRect().top - (Number.parseFloat(label.style.top) || 0);
+  return Math.max(0, above * image.offsetHeight / imageRect.height);
+}
+
+export function labelOf(stage, wrap) {
+  return stage.querySelector(`.fvn-stage__nameplate[data-nameplate-id="${CSS.escape(wrap.dataset.portraitId ?? "")}"]`);
+}
+
+// Cast & Scene redraws every character from the saved state whenever anything on
+// stage changes. Put held ones back at once, before that can be seen.
+export function holdPlacements(stage) {
+  for (const [id, placement] of placements) {
+    const wrap = stage.querySelector(`.fvn-stage__portrait-wrap[data-portrait-id="${CSS.escape(id)}"]`);
+    if (wrap && !wrap.matches(".fvn-stage__portrait-wrap--exiting, .fvn-stage__portrait-wrap--preview")) {
+      applyPlacement(stage, wrap, labelOf(stage, wrap), placement);
+    }
+  }
+}
+
 export function applyDrops(stage) {
   let state = null;
   let library = null;
@@ -54,9 +123,11 @@ export function applyDrops(stage) {
     return;
   }
   const portraits = Array.isArray(state?.portraits) ? state.portraits : [];
+  holdPlacements(stage);
   for (const wrap of stage.querySelectorAll(".fvn-stage__portrait-wrap")) {
-    // Move mode places the character being dragged; leaving ones stay put.
-    if (wrap.matches(".cnsmf-dragging, .fvn-stage__portrait-wrap--exiting")) continue;
+    if (wrap.classList.contains("fvn-stage__portrait-wrap--exiting")) continue;
+    const label = labelOf(stage, wrap);
+    if (placements.has(wrap.dataset.portraitId)) continue;
     let character;
     if (wrap.classList.contains("fvn-stage__portrait-wrap--preview")) {
       library ??= game.settings.get(CNS_ID, "characterLibrary");
@@ -64,7 +135,6 @@ export function applyDrops(stage) {
     } else {
       character = portraits.find((entry) => String(entry?.id) === wrap.dataset.portraitId);
     }
-    const label = stage.querySelector(`.fvn-stage__nameplate[data-nameplate-id="${CSS.escape(wrap.dataset.portraitId ?? "")}"]`);
     setDrop(wrap, label, dropOf(character));
   }
 
